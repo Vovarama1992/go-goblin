@@ -1,0 +1,48 @@
+services:
+  goblin:
+    container_name: goblin-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - "${GOBLIN_SERVICE_PORT}:${GOBLIN_SERVICE_PORT}"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: unless-stopped
+    volumes:
+      - ./migrations:/app/migrations
+
+  db:
+    image: postgres:16
+    container_name: goblin-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  migrate:
+    image: migrate/migrate
+    volumes:
+      - ./migrations:/migrations
+    command:
+      - "-path=/migrations"
+      - "-database=${DATABASE_URL}"
+      - "up"
+    depends_on:
+      - db
+
+volumes:
+  pg_data:
+
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1450

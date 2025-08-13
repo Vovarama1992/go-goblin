@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS "Deal";
+DROP TABLE IF EXISTS "OfferPayment";
+DROP TABLE IF EXISTS "PaymentMethod";
+DROP TABLE IF EXISTS "Offer";
+DROP TABLE IF EXISTS "Transaction";
+DROP TABLE IF EXISTS "WalletBalance";
+DROP TABLE IF EXISTS "Wallet";
+DROP TABLE IF EXISTS "User";
+
+DROP TYPE IF EXISTS offer_type;
+DROP TYPE IF EXISTS offer_status;
+DROP TYPE IF EXISTS deal_status;
+DROP TYPE IF EXISTS transaction_type;
+DROP TYPE IF EXISTS transaction_status;

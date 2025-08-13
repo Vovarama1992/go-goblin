@@ -1,0 +1,8 @@
+basePath: /
+info:
+  contact: {}
+  description: Crypto exchange backend
+  title: Goblin API
+  version: "1.0"
+paths: {}
+swagger: "2.0"
