@@ -8,6 +8,8 @@ import (
 	"github.com/Vovarama1992/go-goblin/internal/wallet/models"
 	"github.com/Vovarama1992/go-goblin/internal/wallet/ports"
 	"github.com/Vovarama1992/go-utils/logger"
+
+	walletports "github.com/Vovarama1992/go-goblin/internal/wallet/ports"
 )
 
 type Service struct {
@@ -184,3 +186,55 @@ func (s *Service) GetWalletsByUserID(ctx context.Context, userID int64) ([]model
 func (s *Service) CalculateUSDTOnChain(ctx context.Context, walletID int64) (float64, error) {
 	return s.CalculateUSDTBalance(ctx, walletID)
 }
+
+func (s *Service) GetWalletsByUserEmail(ctx context.Context, email string) ([]models.Wallet, error) {
+	return s.repo.GetWalletsByUserEmail(ctx, email) // repo-метод обязателен
+}
+
+// GetDecryptedPrivateKey — нужен для подписи транзакции отправителя.
+func (s *Service) GetDecryptedPrivateKey(ctx context.Context, walletID int64) (string, error) {
+	w, err := s.repo.GetWalletByID(ctx, walletID)
+	if err != nil {
+		return "", err
+	}
+	if w == nil {
+		return "", errors.New("wallet not found")
+	}
+	if w.EncryptedPrivateKey == nil || *w.EncryptedPrivateKey == "" {
+		return "", errors.New("encrypted private key is empty")
+	}
+	pk, err := s.crypto.DecryptPrivateKey(*w.EncryptedPrivateKey)
+	if err != nil {
+		return "", fmt.Errorf("decrypt private key: %w", err)
+	}
+	return pk, nil
+}
+
+// GetUSDTFrozen — нужен для расчёта доступного баланса (USDT_onchain − frozen).
+func (s *Service) GetUSDTFrozen(ctx context.Context, walletID int64) (float64, error) {
+	_, frozen, err := s.repo.GetUSDTBalanceFromDB(ctx, walletID)
+	if err != nil {
+		return 0, err
+	}
+	return frozen, nil
+}
+
+func (s *Service) GetWalletByID(ctx context.Context, walletID int64) (*models.Wallet, error) {
+	s.log.Log(logger.LogEntry{
+		Level:   "info",
+		Message: fmt.Sprintf("[GetWalletByID] Запрос кошелька ID: %d", walletID),
+		Service: "wallet",
+		Method:  "GetWalletByID",
+	})
+
+	w, err := s.repo.GetWalletByID(ctx, walletID)
+	if err != nil {
+		return nil, err
+	}
+	if w == nil {
+		return nil, errors.New("wallet not found")
+	}
+	return w, nil
+}
+
+var _ walletports.Service = (*Service)(nil)

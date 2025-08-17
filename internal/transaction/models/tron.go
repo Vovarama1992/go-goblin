@@ -26,21 +26,8 @@ type AccountResources struct {
 	EnergyUsed  int64
 }
 
-type Transaction struct {
-	ID        int64     `json:"id"`
-	Type      string    `json:"type"`     // INTERNAL / EXTERNAL_OUTGOING / EXTERNAL_INCOMING
-	Currency  string    `json:"currency"` // USDT / TRX
-	Amount    float64   `json:"amount"`
-	FromAddr  string    `json:"from_addr"` // читается из Wallet
-	ToAddr    string    `json:"to_addr"`   // читается из Wallet
-	TxHash    string    `json:"tx_hash"`
-	Status    string    `json:"status"` // PENDING / COMPLETED / FAILED
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
 // TransactionDB — модель 1-в-1 с таблицей "Transaction" в БД
-type TransactionDB struct {
+type Transaction struct {
 	ID           int64      `db:"id"`
 	Type         string     `db:"type"`
 	Currency     string     `db:"currency"`

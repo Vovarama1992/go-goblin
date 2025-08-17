@@ -130,4 +130,31 @@ func (r *Repo) UpsertUSDTBalance(ctx context.Context, walletID int64, balance fl
 	return err
 }
 
+func (r *Repo) GetWalletsByUserEmail(ctx context.Context, email string) ([]models.Wallet, error) {
+	rowsAny, err := r.breaker.Execute(func() (any, error) {
+		return r.db.QueryContext(ctx,
+			`SELECT w.id, w.user_id, w.address, w.private_key, w.blockchain, w.created_at, w.updated_at
+			 FROM "Wallet" w
+			 JOIN "User" u ON w.user_id = u.id
+			 WHERE u.email = $1`,
+			email,
+		)
+	})
+	if err != nil {
+		return nil, err
+	}
+	rows := rowsAny.(*sql.Rows)
+	defer rows.Close()
+
+	var out []models.Wallet
+	for rows.Next() {
+		var w models.Wallet
+		if err := rows.Scan(&w.ID, &w.UserID, &w.Address, &w.EncryptedPrivateKey, &w.Blockchain, &w.CreatedAt, &w.UpdatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, w)
+	}
+	return out, rows.Err()
+}
+
 var _ ports.WalletRepo = (*Repo)(nil)

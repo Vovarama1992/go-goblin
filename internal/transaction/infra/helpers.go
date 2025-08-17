@@ -7,13 +7,10 @@ import (
 	"math"
 	"math/big"
 	"strings"
-	"time"
 
+	"github.com/btcsuite/btcutil/base58"
 	secp256k1 "github.com/decred/dcrd/dcrec/secp256k1/v4"
 	"golang.org/x/crypto/sha3"
-
-	"github.com/Vovarama1992/go-goblin/internal/transaction/models"
-	"github.com/btcsuite/btcutil/base58"
 )
 
 const (
@@ -62,18 +59,6 @@ func usdtToMicro(amount float64) *big.Int {
 	return i
 }
 
-func abiBalanceOfParam(addrBase58 string) (string, error) {
-	hex41, err := base58ToHex41(addrBase58)
-	if err != nil {
-		return "", err
-	}
-	payload20, err := strip41(hex41)
-	if err != nil {
-		return "", err
-	}
-	return MethodIDBalanceOf + pad32(payload20), nil
-}
-
 func abiTransferParams(toBase58 string, amountUSDT float64) (string, error) {
 	toHex41, err := base58ToHex41(toBase58)
 	if err != nil {
@@ -101,7 +86,7 @@ func deriveTronBase58FromPK(pkHex string) (string, error) {
 		return "", fmt.Errorf("bad private key hex: %w", err)
 	}
 
-	priv, _ := secp256k1.PrivKeyFromBytes(pkBytes)
+	priv := secp256k1.PrivKeyFromBytes(pkBytes)
 	pub := priv.PubKey().SerializeUncompressed()
 
 	h := sha3.NewLegacyKeccak256()
@@ -165,26 +150,4 @@ func signAndBroadcastTx(post func(path string, in any, out any) error, tx any, p
 		return "", fmt.Errorf("broadcast failed: %s %s", broadcast.Code, broadcast.Message)
 	}
 	return broadcast.TxID, nil
-}
-
-func MapDBToDomain(dbTx models.TransactionDB, fromAddr, toAddr string) models.Transaction {
-	return models.Transaction{
-		ID:        dbTx.ID,
-		Type:      dbTx.Type,
-		Currency:  dbTx.Currency,
-		Amount:    dbTx.Amount,
-		FromAddr:  fromAddr,
-		ToAddr:    toAddr,
-		TxHash:    dbTx.TxHash,
-		Status:    dbTx.Status,
-		CreatedAt: dbTx.CreatedAt,
-		UpdatedAt: derefTime(dbTx.UpdatedAt),
-	}
-}
-
-func derefTime(t *time.Time) time.Time {
-	if t != nil {
-		return *t
-	}
-	return time.Time{}
 }

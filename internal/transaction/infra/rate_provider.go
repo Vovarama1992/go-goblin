@@ -15,7 +15,7 @@ type httpRateProvider struct {
 	apiURL string
 }
 
-func NewHTTPRateProvider(apiURL string) ports.RateProvider {
+func NewRateProvider(apiURL string) ports.RateProvider {
 	return &httpRateProvider{
 		client: &http.Client{Timeout: 5 * time.Second},
 		apiURL: apiURL,

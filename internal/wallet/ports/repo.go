@@ -13,6 +13,9 @@ type WalletRepo interface {
 	GetWalletByID(ctx context.Context, id int64) (*models.Wallet, error)
 	GetWalletsByUserID(ctx context.Context, userID int64) ([]models.Wallet, error)
 
+	// ⬇️ нужно для InternalTransfer (получатель по email)
+	GetWalletsByUserEmail(ctx context.Context, email string) ([]models.Wallet, error)
+
 	GetUSDTBalanceFromDB(ctx context.Context, walletID int64) (balance float64, frozen float64, err error)
 	UpsertUSDTBalance(ctx context.Context, walletID int64, balance float64, frozen float64) error
 }

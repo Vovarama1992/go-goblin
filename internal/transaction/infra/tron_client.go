@@ -23,7 +23,7 @@ type TronHTTPClient struct {
 	apiKey string
 }
 
-func NewTronHTTPClient() *TronHTTPClient {
+func NewTronClient() *TronHTTPClient {
 	return &TronHTTPClient{
 		http:   &http.Client{Timeout: 10 * time.Second},
 		rpcURL: envOr("TRON_RPC", "https://api.trongrid.io"),
